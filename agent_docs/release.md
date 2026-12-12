@@ -25,7 +25,7 @@ sections:
 - `deps(scope): ...` is used by Dependabot (see below).
 
 Do **not** manually edit `__version__` in `cron_scanner/__init__.py` or `version` in
-`setup.py` — semantic-release manages both.
+`setup.py` - semantic-release manages both.
 
 ## Dependabot
 

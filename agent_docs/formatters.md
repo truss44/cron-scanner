@@ -23,12 +23,12 @@ All formatters subclass `BaseFormatter` (`base.py`) and implement
 
 ## Shared helpers (`base.py`)
 
-- `CANONICAL_FIELDS` — stable column order: `schedule, description, command, user,
+- `CANONICAL_FIELDS` - stable column order: `schedule, description, command, user,
   next_run, line_number, line_content`.
-- `get_all_fields(entries)` — canonical fields first, then any extra keys discovered.
-- `humanize_headers(fields)` — maps data keys to display labels via `HEADER_TITLE_MAP`,
+- `get_all_fields(entries)` - canonical fields first, then any extra keys discovered.
+- `humanize_headers(fields)` - maps data keys to display labels via `HEADER_TITLE_MAP`,
   falling back to `Title Case` of the key.
-- `BaseFormatter._ensure_extension(path, ext)` — appends the expected extension if missing.
+- `BaseFormatter._ensure_extension(path, ext)` - appends the expected extension if missing.
 
 ## Adding a new format
 

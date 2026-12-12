@@ -2,21 +2,21 @@
 
 Cron Scanner is a small Python 3.9+ CLI with three layers:
 
-1. **Parser** (`cron_scanner/parser.py`) — `CronParser`
+1. **Parser** (`cron_scanner/parser.py`) - `CronParser`
    - Reads a crontab from a file, raw string, or `crontab -l`.
    - Tokenizes each line into `schedule + [user] + command`, splits `;`-separated
      commands, strips inline comments (quote-aware), and produces entry dicts.
    - Expands `@` macros and computes next-run times with `croniter`.
    - Generates a human-readable `description` via `cron-descriptor` (24-hour format).
 
-2. **Scanner** (`cron_scanner/scanner.py`) — `CronScanner`
+2. **Scanner** (`cron_scanner/scanner.py`) - `CronScanner`
    - Owns a `CronParser` and a registry of formatter instances.
    - `scan(start_time, end_time|time_span)` returns entries whose next run falls in range,
      sorted by `next_run`.
    - `export(entries, output_format, output_file)` dispatches to the matching formatter.
    - `main()` / `parse_args()` / `parse_datetime()` / `parse_timespan()` form the CLI.
 
-3. **Formatters** (`cron_scanner/formatters/`) — one module per output format, all
+3. **Formatters** (`cron_scanner/formatters/`) - one module per output format, all
    subclassing `BaseFormatter`. See formatters.md.
 
 ## Entry shape
