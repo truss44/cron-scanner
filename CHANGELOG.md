@@ -2,6 +2,27 @@
 
 <!-- version list -->
 
+## v1.3.1 (2026-12-12)
+
+### Bug Fixes
+
+- **style**: Remove em and en dashes across the codebase
+  ([`c11a170`](https://github.com/truss44/cron-scanner/commit/c11a17093cb034dbd40567c82ce690f028bf182b))
+
+### Chores
+
+- **deps**: Bump actions/setup-python in the github-actions group
+  ([`38d2493`](https://github.com/truss44/cron-scanner/commit/38d2493ce3244ed69f996ae8bfcbc8f03a172792))
+
+- **deps**: Group dependabot updates into fewer pull requests
+  ([`eb7b2d7`](https://github.com/truss44/cron-scanner/commit/eb7b2d70a0630458c47f4fb6f70e51d94d1e5118))
+
+### Documentation
+
+- Add agent documentation for architecture, commands, parsing, formatters, and releases
+  ([`d78264b`](https://github.com/truss44/cron-scanner/commit/d78264b625cbc4a9385a47c352146cb62356705b))
+
+
 ## v1.3.0 (2026-07-06)
 
 ### Chores
