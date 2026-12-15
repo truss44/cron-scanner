@@ -2,6 +2,14 @@
 
 <!-- version list -->
 
+## v1.3.2 (2026-12-15)
+
+### Bug Fixes
+
+- Improve runner environment handling ([#12](https://github.com/truss44/cron-scanner/pull/12),
+  [`77c3d0a`](https://github.com/truss44/cron-scanner/commit/77c3d0aa17f1672460ae75edde5051764a8027fb))
+
+
 ## v1.3.1 (2026-12-12)
 
 ### Bug Fixes
