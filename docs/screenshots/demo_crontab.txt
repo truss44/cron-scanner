@@ -1,0 +1,19 @@
+# Demo crontab used for the README screenshots (scripts/capture_screenshots.py).
+# System-style file: the 6th column is the user the job runs as.
+SHELL=/bin/bash
+MAILTO=ops@example.com
+
+*/5 * * * *   www-data  /usr/bin/php /var/www/app/artisan schedule:run
+*/15 * * * *  root      /usr/local/bin/healthcheck.sh --notify
+0 * * * *     backup    /opt/backup/bin/snapshot.sh --incremental
+30 1 * * *    backup    /opt/backup/bin/snapshot.sh --full; /opt/backup/bin/prune.sh --keep 14
+0 2 * * *     postgres  /usr/bin/pg_dump -Fc appdb -f /backups/appdb.dump
+45 3 * * 0    root      /usr/sbin/logrotate /etc/logrotate.conf
+0 6 * * 1-5   deploy    /home/deploy/bin/report.py --daily --email team
+15 9 1 * *    deploy    /home/deploy/bin/report.py --monthly
+0 0 * * 6     root      /usr/bin/certbot renew --quiet # renew TLS certificates
+20 4 * * *    root      /usr/bin/apt-get -qq update
+@hourly       root      /usr/local/bin/rotate-tmp.sh
+@daily        deploy    /home/deploy/bin/cleanup-uploads.sh --older-than 30d
+@weekly       root      /usr/local/bin/disk-report.sh
+@reboot       root      /usr/local/bin/start-workers.sh

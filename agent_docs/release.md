@@ -27,6 +27,23 @@ sections:
 Do **not** manually edit `__version__` in `cron_scanner/__init__.py` or `version` in
 `setup.py` - semantic-release manages both.
 
+## Windows executables
+
+`.github/workflows/build_windows.yml` runs when a GitHub release is published (the
+release that semantic-release creates, because it uses the `GH_TOKEN` PAT) and on
+`workflow_dispatch`:
+
+- Builds `cron-scanner.exe` (`cron_scanner_cli.spec`) and `cron-scanner-gui.exe`
+  (`cron_scanner_gui.spec`) with PyInstaller on `windows-latest`, Python 3.12.
+- Smoke-tests both executables against `sample_crontab_windows.txt`.
+- Uploads them as the `cron-scanner-windows-executables` artifact (7 days) and attaches
+  `cron-scanner_windows.zip` (both exes + the sample crontab) to the release.
+
+## Tests
+
+`.github/workflows/tests.yml` runs `pytest` under `xvfb-run` on pushes and pull requests
+to `main`, for Python 3.11, 3.12 and 3.13.
+
 ## Dependabot
 
 `.github/dependabot.yml` configures two ecosystems:

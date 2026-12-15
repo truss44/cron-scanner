@@ -23,13 +23,16 @@ crontabs:
   `pwd.getpwnam` OR the following token looks like a command start
   (`_looks_like_command_start`: paths, common shells/interpreters, or alnum command
   names that are not `VAR=` assignments).
-- `@macro` lines may also carry an optional username, detected the same way.
+- `@macro` lines may also carry an optional username, detected the same way. The whole
+  remainder after the username is the command (e.g. `@hourly root /usr/bin/find /var`
+  keeps `/usr/bin/find /var`).
 
 When no username is present, `user` defaults to `getpass.getuser()`.
 
 ## `@` macros
 
-`_expand_special` maps:
+Module-level `expand_special()` (wrapped by `CronParser._expand_special`, also used by
+the GUI) maps:
 
 | macro                  | expression    |
 | ---------------------- | ------------- |
