@@ -21,7 +21,14 @@ print_usage() {
     echo "                    --args='--time-span 1d'"
     echo "                    --args='--start-time 2025-01-01 --end-time 2025-01-07'"
     echo "                    --args='--format json --output output.json'"
-    echo "\nBy default, output is written to a timestamped file in the current directory (CSV unless --format is specified)."
+    echo "  --              Pass all remaining arguments directly to the scanner"
+    echo "                  Example: $0 -- --file ./crontab.txt --format json"
+    echo
+    echo "By default, output is written to a timestamped file in the current directory (CSV unless --format is specified)."
+}
+
+externally_managed() {
+    python3 -c 'import pathlib, sysconfig; raise SystemExit(0 if (pathlib.Path(sysconfig.get_path("stdlib")) / "EXTERNALLY-MANAGED").exists() else 1)' 2>/dev/null
 }
 
 # Function to create and activate virtual environment (with fallback if venv unavailable)
@@ -29,6 +36,10 @@ setup_venv() {
     # Check if Python is installed
     if ! command -v python3 &> /dev/null; then
         echo "Error: Python 3 is required but not installed." >&2
+        exit 1
+    fi
+    if ! python3 -c 'import sys; raise SystemExit(0 if sys.version_info >= (3, 11) else 1)' >/dev/null 2>&1; then
+        echo "Error: Python 3.11 or newer is required." >&2
         exit 1
     fi
 
@@ -46,16 +57,19 @@ setup_venv() {
             
             echo "Virtual environment setup complete."
         else
+            rm -rf "$VENV_DIR"
             echo "Warning: Could not create a virtual environment (python3-venv may be missing)." >&2
             echo "Falling back to user-level installation without a virtual environment." >&2
             echo "Tip: On Debian/Ubuntu/WSL, run: sudo apt install python3-venv" >&2
             USE_VENV=false
-            # Try to ensure pip exists and is recent
+            if externally_managed; then
+                echo "This Python installation blocks user-level pip installs. Install python3-venv or use another Python environment." >&2
+                exit 1
+            fi
             if ! python3 -m pip --version >/dev/null 2>&1; then
                 echo "pip is not available for Python 3. Please install it (e.g., apt install python3-pip) and re-run." >&2
                 exit 1
             fi
-            python3 -m pip install --user --upgrade pip
         fi
     else
         # If venv exists, validate it; if broken, recreate it
@@ -68,6 +82,7 @@ setup_venv() {
                 echo "Upgrading pip..."
                 pip install --upgrade pip
             else
+                rm -rf "$VENV_DIR"
                 echo "Warning: Could not recreate virtual environment (python3-venv may be missing)." >&2
                 echo "Falling back to user-level installation without a virtual environment." >&2
                 echo "Tip: On Debian/Ubuntu/WSL, run: sudo apt install python3-venv" >&2
@@ -86,6 +101,10 @@ install_reqs() {
         echo "Installing requirements into virtual environment..."
         "$VENV_DIR/bin/python" -m pip install -r "$PROJECT_DIR/requirements.txt"
     else
+        if externally_managed; then
+            echo "This Python installation blocks user-level pip installs. Install python3-venv or use another Python environment." >&2
+            exit 1
+        fi
         echo "Installing requirements into user site-packages..."
         if python3 -m pip --version >/dev/null 2>&1; then
             python3 -m pip install --user -r "$PROJECT_DIR/requirements.txt"
@@ -109,7 +128,7 @@ install_reqs() {
         # Ensure user site is discoverable
         USER_SITE=$(python3 -m site --user-site 2>/dev/null || true)
         if [ -n "$USER_SITE" ]; then
-            export PYTHONPATH="${USER_SITE}:${PYTHONPATH}"
+            export PYTHONPATH="${USER_SITE}${PYTHONPATH:+:${PYTHONPATH}}"
         fi
     fi
 }
@@ -121,8 +140,8 @@ run_scanner() {
         source "$VENV_DIR/bin/activate"
     fi
     
-    # Ensure we run from the project directory so the package is importable
-    cd "$PROJECT_DIR"
+    # Make the project importable without changing the caller's directory
+    export PYTHONPATH="$PROJECT_DIR${PYTHONPATH:+:$PYTHONPATH}"
 
     # Run the cron scanner with any additional arguments
     if [ "$USE_VENV" = true ]; then
@@ -131,7 +150,7 @@ run_scanner() {
         # Ensure user site-packages are discoverable
         USER_SITE=$(python3 -m site --user-site 2>/dev/null || true)
         if [ -n "$USER_SITE" ]; then
-            export PYTHONPATH="${USER_SITE}:${PYTHONPATH}"
+            export PYTHONPATH="${USER_SITE}${PYTHONPATH:+:${PYTHONPATH}}"
         fi
         python3 -m cron_scanner.scanner "$@"
     fi
@@ -152,7 +171,7 @@ cleanup_venv() {
 # Parse command-line arguments
 INSTALL_ONLY=false
 RUN_SCANNER=true
-EXTRA_ARGS=""
+EXTRA_ARGS=()
 
 while [[ $# -gt 0 ]]; do
     case $1 in
@@ -174,12 +193,23 @@ while [[ $# -gt 0 ]]; do
             ;;
         --args)
             shift
-            EXTRA_ARGS="$1"
+            if [[ $# -eq 0 ]]; then
+                echo "Error: --args requires a value." >&2
+                exit 1
+            fi
+            read -r -a NEW_ARGS <<< "$1"
+            EXTRA_ARGS+=("${NEW_ARGS[@]}")
             shift
             ;;
         --args=*)
-            EXTRA_ARGS="${1#*=}"
+            read -r -a NEW_ARGS <<< "${1#*=}"
+            EXTRA_ARGS+=("${NEW_ARGS[@]}")
             shift
+            ;;
+        --)
+            shift
+            EXTRA_ARGS+=("$@")
+            break
             ;;
         *)
             echo "Unknown option: $1" >&2
@@ -197,7 +227,7 @@ if [ "$INSTALL_ONLY" = true ]; then
 elif [ "$RUN_SCANNER" = true ]; then
     setup_venv
     install_reqs
-    run_scanner $EXTRA_ARGS
+    run_scanner "${EXTRA_ARGS[@]}"
 fi
 
 exit 0

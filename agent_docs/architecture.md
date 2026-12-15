@@ -1,6 +1,6 @@
 # Architecture Overview
 
-Cron Scanner is a small Python 3.9+ CLI with three layers:
+Cron Scanner is a small Python 3.11+ CLI with three layers:
 
 1. **Parser** (`cron_scanner/parser.py`) - `CronParser`
    - Reads a crontab from a file, raw string, or `crontab -l`.
@@ -37,5 +37,6 @@ Every entry produced by the parser is a dict with these keys (canonical order de
 ## Runners
 
 - `run.sh` (POSIX) and `run.ps1` (Windows PowerShell) wrap venv setup and forward args
-  to `cron_scanner.scanner:main` via `--args="..."` / `-Args`.
+  to `cron_scanner.scanner:main`. `run.sh` accepts `--args="..."` or arguments after
+  `--`; `run.ps1` exposes dedicated parameters.
 - Windows has no `crontab -l`; users must pass `--file` / `-File`.

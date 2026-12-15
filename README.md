@@ -16,7 +16,7 @@ A Python tool to scan and analyze crontab entries within a specified time range 
 
 ## Prerequisites
 
-- Python 3.9 or higher
+- Python 3.11 or higher
 - pip (Python package manager)
 
 ## Installation
@@ -44,6 +44,9 @@ A Python tool to scan and analyze crontab entries within a specified time range 
 
 # Specify a custom crontab file
 ./run.sh --args="--file /path/to/crontab"
+
+# Pass scanner arguments directly when values contain spaces
+./run.sh -- --file "/path/to/my crontab" --start-time "2025-01-01 14:30"
 
 # Specify a custom time range
 ./run.sh --args="--start-time 2023-01-01 --time-span 7d"
@@ -139,6 +142,8 @@ Important:
 
 - Windows does not have `crontab -l`. On Windows, always provide a crontab file via `-File`.
 - Example crontab syntax is Unix-style. You can edit or create a file using that syntax and pass it with `-File`.
+- `run.ps1` uses `venv-windows` so it can coexist with the Unix `venv` used by `run.sh`.
+- The runner checks the Python Launcher, PATH, and common install paths, then uses the first interpreter that actually runs.
 
 First-time setup:
 
@@ -229,7 +234,7 @@ Cron Scanner expects crontab-style timing syntax. On Windows, you can export you
      ```
 
 Tips:
- - Quote paths with spaces in `"double quotes"`.
+ - Quote paths with spaces in `"double quotes"`. With `run.sh`, use `--` to pass those arguments directly.
  - Use `;` between commands on the same line to represent multiple actions at the same scheduled time.
  - Inline comments starting with `#` are supported (ignored) unless inside quotes.
  - If you include a username column, ensure it appears immediately after the 5 time fields.
@@ -247,7 +252,6 @@ Tips:
   1 1 * * * username /path/to/your/script.sh --arg1 foo; /path/to/your/script2.sh -v
   ```
 - Inline comments after commands are stripped unless inside quotes.
-   ```
 
 ## License
 

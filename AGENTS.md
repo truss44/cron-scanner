@@ -1,12 +1,12 @@
 # Cron Scanner
 
-Python 3.9+ CLI that scans crontab entries within a time range and exports them to
+Python 3.11+ CLI that scans crontab entries within a time range and exports them to
 CSV, JSON, XLSX, Text, Markdown, or PDF. Runs via `run.sh` (POSIX) or `run.ps1`
 (Windows); the package entry point is `cron-scanner` → `cron_scanner.scanner:main`.
 
 ## Tech stack
 
-- Python 3.9+ (CI uses 3.12). Packaging: `setuptools` + `pyproject.toml`.
+- Python 3.11+ (CI uses 3.12). Packaging: `setuptools` + `pyproject.toml`.
 - Core deps: `croniter` (next-run math), `cron-descriptor` (human-readable schedule),
   `pandas` + `openpyxl` (XLSX), `reportlab` (PDF), `python-dateutil`.
 - Releases: `python-semantic-release` via GitHub Actions on push to `main`.
