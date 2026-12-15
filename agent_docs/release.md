@@ -11,6 +11,11 @@ Releases are fully automated via the `Release` GitHub Actions workflow
 - The workflow builds sdist + wheel, runs `semantic-release version --push --vcs-release`,
   and force-moves a `latest` tag to the newest version tag.
 - Commits are SSH-signed using the `SSH_SIGNING_KEY` secret.
+- The GitHub token comes from the environment: `[tool.semantic_release.remote]
+  token = { env = "GH_TOKEN", default_env = "GITHUB_TOKEN" }` (the workflow sets both
+  to the `GH_TOKEN` PAT secret). Never write a bare string there: semantic-release uses
+  a plain string as the token itself, which made release creation fail with 401
+  (v1.3.1 to v1.4.0 were tagged but got no GitHub release).
 
 ### Commit message convention (required for releases)
 
