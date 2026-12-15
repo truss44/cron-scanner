@@ -73,3 +73,7 @@ cron_scan_*.pdf
 # Misc
 *.bak
 *.tmp
+
+# Other exports written by default names
+cron_scan_*.md
+cron_scan_*.txt

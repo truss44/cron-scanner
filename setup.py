@@ -11,7 +11,9 @@ setup(
     long_description_content_type='text/markdown',
     author='Tracey Russell',
     url='https://github.com/truss44/cron-scanner',
-    packages=find_packages(),
+    packages=find_packages(exclude=['tests', 'tests.*']),
+    package_data={'cron_scanner': ['assets/*']},
+    include_package_data=True,
     install_requires=[
         'pandas>=3.0.0',
         'openpyxl>=3.1.0',
@@ -19,10 +21,17 @@ setup(
         'python-dateutil>=2.9.0',
         'croniter>=6.0.0',
         'cron-descriptor>=2.0.6',
+        'Pillow>=11.0.0',
     ],
+    extras_require={
+        'dev': ['pytest>=8.0.0'],
+    },
     entry_points={
         'console_scripts': [
             'cron-scanner=cron_scanner.scanner:main',
+        ],
+        'gui_scripts': [
+            'cron-scanner-gui=cron_scanner.gui:main',
         ],
     },
     classifiers=[
@@ -35,6 +44,8 @@ setup(
         'Operating System :: OS Independent',
         'Topic :: System :: Systems Administration',
         'Topic :: Utilities',
+        'Environment :: X11 Applications :: Tk',
+        'Environment :: Win32 (MS Windows)',
     ],
     python_requires='>=3.11',
 )
