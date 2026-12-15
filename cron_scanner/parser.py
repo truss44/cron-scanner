@@ -13,6 +13,29 @@ try:
 except Exception:  # pragma: no cover - not available on non-Unix platforms
     pwd = None
 
+# Expansions for the @ macros that map to a regular 5-field schedule
+SPECIAL_SCHEDULES = {
+    '@yearly': '0 0 1 1 *',
+    '@annually': '0 0 1 1 *',
+    '@monthly': '0 0 1 * *',
+    '@weekly': '0 0 * * 0',
+    '@daily': '0 0 * * *',
+    '@midnight': '0 0 * * *',
+    '@hourly': '0 * * * *',
+}
+
+
+def expand_special(special: str) -> Optional[str]:
+    """Expand an @ macro to a 5-field expression.
+
+    Returns None for macros with no time schedule (``@reboot``) and the input
+    unchanged for anything that is not a known macro.
+    """
+    if special == '@reboot':
+        return None
+    return SPECIAL_SCHEDULES.get(special, special)
+
+
 class CronParser:
     """Parser for crontab entries."""
     
@@ -82,7 +105,8 @@ class CronParser:
                             next_token = parts_after[1] if len(parts_after) > 1 else ''
                             if self._seems_username_column(candidate_user, next_token):
                                 user = candidate_user
-                                full_command = parts_after[2] if len(parts_after) > 2 else ''
+                                # Keep the whole command after the username
+                                full_command = self._remainder_after_tokens(full_command, 1)
                 else:
                     # Parse standard cron line (min hour dom month dow [username] command)
                     tokens = re.split(r'\s+', line.strip())
@@ -342,18 +366,7 @@ class CronParser:
 
     def _expand_special(self, special: str) -> Optional[str]:
         """Expand @ macros to standard 5-field expressions. Return None for non-time-based macros."""
-        mapping = {
-            '@yearly': '0 0 1 1 *',
-            '@annually': '0 0 1 1 *',
-            '@monthly': '0 0 1 * *',
-            '@weekly': '0 0 * * 0',
-            '@daily': '0 0 * * *',
-            '@midnight': '0 0 * * *',
-            '@hourly': '0 * * * *',
-        }
-        if special == '@reboot':
-            return None
-        return mapping.get(special, special)
+        return expand_special(special)
 
     def _describe_schedule(self, schedule: str) -> str:
         """Return a human-readable description of a cron schedule.
