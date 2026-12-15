@@ -1,0 +1,87 @@
+name: Build Windows Executables
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          # Build the released tag, which includes the version bump commit.
+          ref: ${{ github.event.release.tag_name || github.ref }}
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller
+
+      - name: Build CLI executable (cron-scanner.exe)
+        run: pyinstaller cron_scanner_cli.spec --clean
+
+      - name: Build GUI executable (cron-scanner-gui.exe)
+        run: pyinstaller cron_scanner_gui.spec --clean
+
+      - name: Smoke-test the executables
+        shell: pwsh
+        run: |
+          .\dist\cron-scanner.exe --file sample_crontab_windows.txt --format json --output dist\smoke.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $p = Start-Process -FilePath .\dist\cron-scanner-gui.exe -ArgumentList '--cli','--file','sample_crontab_windows.txt','--format','csv','--output','dist\smoke.csv' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { exit $p.ExitCode }
+          if (-not (Test-Path dist\smoke.json) -or -not (Test-Path dist\smoke.csv)) { exit 1 }
+
+      - name: Package executables into zip
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path dist\cron-scanner_windows -Force
+          Copy-Item dist\cron-scanner.exe     dist\cron-scanner_windows\
+          Copy-Item dist\cron-scanner-gui.exe dist\cron-scanner_windows\
+          Copy-Item sample_crontab_windows.txt dist\cron-scanner_windows\
+          Compress-Archive -Path dist\cron-scanner_windows\* -DestinationPath dist\cron-scanner_windows.zip -Force
+
+      - name: Delete old artifacts
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const artifacts = await github.rest.actions.listArtifactsForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+            });
+            for (const artifact of artifacts.data.artifacts) {
+              if (artifact.name === 'cron-scanner-windows-executables') {
+                console.log(`Deleting old artifact: ${artifact.name} (ID: ${artifact.id})`);
+                await github.rest.actions.deleteArtifact({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  artifact_id: artifact.id,
+                });
+              }
+            }
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: cron-scanner-windows-executables
+          path: dist\cron-scanner_windows\*
+          retention-days: 7
+
+      - name: Attach zip to GitHub release
+        if: github.event_name == 'release'
+        run: gh release upload "${{ github.event.release.tag_name }}" dist\cron-scanner_windows.zip --clobber
+        env:
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}

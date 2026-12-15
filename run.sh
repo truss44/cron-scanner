@@ -15,6 +15,7 @@ print_usage() {
     echo "  -h, --help      Show this help message and exit"
     echo "  -i, --install   Install dependencies and exit"
     echo "  -r, --run       Run the cron scanner (default)"
+    echo "  -g, --gui       Open the desktop GUI (needs Tkinter: sudo apt install python3-tk)"
     echo "  -u, --uninstall Remove the virtual environment"
     echo "  --args ARGS     Additional arguments to pass to the cron scanner"
     echo "                  Examples:"
@@ -156,6 +157,33 @@ run_scanner() {
     fi
 }
 
+# Function to launch the desktop GUI
+run_gui() {
+    if [ "$USE_VENV" = true ] && [ -f "$VENV_DIR/bin/activate" ]; then
+        source "$VENV_DIR/bin/activate"
+    fi
+    export PYTHONPATH="$PROJECT_DIR${PYTHONPATH:+:$PYTHONPATH}"
+    local py=python3
+    if [ "$USE_VENV" = true ]; then
+        py=python
+    else
+        USER_SITE=$(python3 -m site --user-site 2>/dev/null || true)
+        if [ -n "$USER_SITE" ]; then
+            export PYTHONPATH="${USER_SITE}${PYTHONPATH:+:${PYTHONPATH}}"
+        fi
+    fi
+    if ! "$py" -c 'import tkinter' >/dev/null 2>&1; then
+        echo "Error: Tkinter is not available for $("$py" -c 'import sys; print(sys.executable)')." >&2
+        echo "Install it with your package manager, e.g.:" >&2
+        echo "  - Debian/Ubuntu/WSL: sudo apt install python3-tk" >&2
+        echo "  - Fedora: sudo dnf install python3-tkinter" >&2
+        echo "  - Arch: sudo pacman -S tk" >&2
+        echo "  - macOS (Homebrew): brew install python-tk" >&2
+        exit 1
+    fi
+    "$py" -m cron_scanner.gui "$@"
+}
+
 # Function to clean up the virtual environment
 cleanup_venv() {
     if [ -d "$VENV_DIR" ]; then
@@ -171,6 +199,7 @@ cleanup_venv() {
 # Parse command-line arguments
 INSTALL_ONLY=false
 RUN_SCANNER=true
+RUN_GUI=false
 EXTRA_ARGS=()
 
 while [[ $# -gt 0 ]]; do
@@ -186,6 +215,11 @@ while [[ $# -gt 0 ]]; do
             ;;
         -r|--run)
             RUN_SCANNER=true
+            shift
+            ;;
+        -g|--gui)
+            RUN_GUI=true
+            RUN_SCANNER=false
             shift
             ;;
         -u|--uninstall)
@@ -224,6 +258,10 @@ if [ "$INSTALL_ONLY" = true ]; then
     setup_venv
     install_reqs
     echo "Installation complete. Run '$0' to start the cron scanner."
+elif [ "$RUN_GUI" = true ]; then
+    setup_venv
+    install_reqs
+    run_gui "${EXTRA_ARGS[@]}"
 elif [ "$RUN_SCANNER" = true ]; then
     setup_venv
     install_reqs

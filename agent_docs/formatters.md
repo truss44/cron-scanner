@@ -36,8 +36,11 @@ All formatters subclass `BaseFormatter` (`base.py`) and implement
    `BaseFormatter` and implementing `format`.
 2. Export it from `cron_scanner/formatters/__init__.py` (`__all__` included).
 3. Register the name(s) in `FORMATTERS` in `cron_scanner/scanner.py`.
-4. Add the extension to `ext_map` in `scanner.main()` for default output filenames.
-5. Add the choice to the README usage section.
+4. Add the extension to `OUTPUT_EXTENSIONS` in `cron_scanner/scanner.py` (used for
+   default output filenames by both the CLI and the GUI).
+5. Add it to `GUI_FORMATS` in `cron_scanner/gui_worker.py` so the GUI shows a chip.
+6. Add the choice to the README usage section and extend the parametrized
+   `test_every_format_exports` in `tests/test_scanner.py`.
 
 Reuse `get_all_fields` / `humanize_headers` so column ordering and labels stay consistent
 across formats.

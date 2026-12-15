@@ -25,6 +25,33 @@ FORMATTERS = {
     'markdown': MarkdownFormatter
 }
 
+# File extension written for each output format
+OUTPUT_EXTENSIONS = {
+    'csv': 'csv',
+    'json': 'json',
+    'xlsx': 'xlsx',
+    'text': 'txt',
+    'pdf': 'pdf',
+    'md': 'md',
+    'markdown': 'md',
+}
+
+
+def default_output_path(output_format: str,
+                        start_time: datetime,
+                        end_time: datetime,
+                        directory: Optional[str] = None) -> str:
+    """Build the default output path for a scan window.
+
+    Shared by the CLI and the GUI so both name files the same way, e.g.
+    ``cron_scan_20250101_0000_to_20250102_0000.csv``.
+    """
+    ext = OUTPUT_EXTENSIONS.get(output_format, output_format)
+    start_str = start_time.strftime('%Y%m%d_%H%M')
+    end_str = end_time.strftime('%Y%m%d_%H%M')
+    return os.path.join(directory or os.getcwd(),
+                        f'cron_scan_{start_str}_to_{end_str}.{ext}')
+
 class CronScanner:
     """Main class for the Cron Scanner application."""
     
@@ -207,14 +234,9 @@ def main():
         # Determine output path
         output_path = args.output
         if output_path is None:
-            # Default to writing a file in the current working directory
-            ext_map = {'csv': 'csv', 'json': 'json', 'xlsx': 'xlsx', 'text': 'txt', 'pdf': 'pdf', 'md': 'md', 'markdown': 'md'}
-            ext = ext_map.get(args.format, args.format)
-            # Create a descriptive filename based on the time window
+            # Default to a descriptive file in the current working directory
             end_time_effective = end_time if end_time is not None else (start_time + time_span)
-            start_str = start_time.strftime('%Y%m%d_%H%M')
-            end_str = end_time_effective.strftime('%Y%m%d_%H%M')
-            output_path = os.path.join(os.getcwd(), f'cron_scan_{start_str}_to_{end_str}.{ext}')
+            output_path = default_output_path(args.format, start_time, end_time_effective)
 
         # Export the results (always to a file by default)
         exported = scanner.export(

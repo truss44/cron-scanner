@@ -9,6 +9,10 @@
     # Run with a crontab file (required on Windows)
     ./run.ps1 -File .\sample_crontab_windows.txt
 
+    # Open the desktop GUI (optionally with a crontab file preselected)
+    ./run.ps1 -Gui
+    ./run.ps1 -Gui -File .\sample_crontab_windows.txt
+
     # Run with explicit options
     ./run.ps1 -File sample_crontab.txt -TimeSpan 2d -Format csv
     ./run.ps1 -File sample_crontab.txt -StartTime 2025-01-01 -EndTime 2025-01-07 -Format json -Output output.json
@@ -23,6 +27,7 @@ param(
     [switch]$Install,
     [switch]$Run,
     [switch]$Uninstall,
+    [switch]$Gui,
     [string]$File,
     [string]$StartTime,
     [string]$EndTime,
@@ -220,6 +225,17 @@ function Run-Scanner {
     }
 }
 
+function Run-Gui {
+    $argsList = @()
+    if ($File) { $argsList += @('--file', $File) }
+    if ($script:UseVenv) {
+        & $VenvPython -m cron_scanner.gui @argsList
+    } else {
+        $fullArgs = @('-m','cron_scanner.gui') + $argsList
+        Invoke-Py $fullArgs
+    }
+}
+
 function Cleanup-Venv {
     if (Test-Path -LiteralPath $VenvDir) {
         Write-Host 'Removing virtual environment...' -ForegroundColor Yellow
@@ -230,7 +246,7 @@ function Cleanup-Venv {
     }
 }
 
-if (-not $Install -and -not $Run -and -not $Uninstall) {
+if (-not $Install -and -not $Run -and -not $Uninstall -and -not $Gui) {
     $Run = $true
 }
 
@@ -243,6 +259,14 @@ if ($Install) {
     Write-Host "Installation complete. Run './run.ps1' to start the cron scanner." -ForegroundColor Green
 } elseif ($Uninstall) {
     Cleanup-Venv
+} elseif ($Gui) {
+    Initialize-Python
+    Setup-Venv -Dir $VenvDir
+    Ensure-Pip
+    Install-Requirements
+    $env:PYTHONPATH = "$ProjectDir$(if ($env:PYTHONPATH) { ";$env:PYTHONPATH" })"
+    Run-Gui
+    $exitCode = $LASTEXITCODE
 } elseif ($Run) {
     if (-not $File) {
         Write-Error '-File is required on Windows because there is no crontab command.'
