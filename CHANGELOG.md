@@ -2,6 +2,45 @@
 
 <!-- version list -->
 
+## v1.4.0 (2026-12-15)
+
+### Bug Fixes
+
+- **parser**: Keep the full command for @macro lines with a username
+  ([#13](https://github.com/truss44/cron-scanner/pull/13),
+  [`b7fc06a`](https://github.com/truss44/cron-scanner/commit/b7fc06abbb16f48bc46c8d6d2048a5e7d9f14de5))
+
+### Continuous Integration
+
+- Build Windows executables and attach them to releases
+  ([#13](https://github.com/truss44/cron-scanner/pull/13),
+  [`b7fc06a`](https://github.com/truss44/cron-scanner/commit/b7fc06abbb16f48bc46c8d6d2048a5e7d9f14de5))
+
+### Documentation
+
+- Document the desktop GUI, Windows builds and tests, with screenshots
+  ([#13](https://github.com/truss44/cron-scanner/pull/13),
+  [`b7fc06a`](https://github.com/truss44/cron-scanner/commit/b7fc06abbb16f48bc46c8d6d2048a5e7d9f14de5))
+
+### Features
+
+- **gui**: Add a read-only desktop GUI with a placeholder logo
+  ([#13](https://github.com/truss44/cron-scanner/pull/13),
+  [`b7fc06a`](https://github.com/truss44/cron-scanner/commit/b7fc06abbb16f48bc46c8d6d2048a5e7d9f14de5))
+
+### Refactoring
+
+- **scanner**: Share default output path helper between CLI and GUI
+  ([#13](https://github.com/truss44/cron-scanner/pull/13),
+  [`b7fc06a`](https://github.com/truss44/cron-scanner/commit/b7fc06abbb16f48bc46c8d6d2048a5e7d9f14de5))
+
+### Testing
+
+- Add pytest suite for parser, CLI, formatters and GUI
+  ([#13](https://github.com/truss44/cron-scanner/pull/13),
+  [`b7fc06a`](https://github.com/truss44/cron-scanner/commit/b7fc06abbb16f48bc46c8d6d2048a5e7d9f14de5))
+
+
 ## v1.3.2 (2026-12-15)
 
 ### Bug Fixes
