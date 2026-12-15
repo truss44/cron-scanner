@@ -1,4 +1,4 @@
-from setuptools import setup, find_packages
+from setuptools import setup, find_namespace_packages
 
 with open('README.md', 'r', encoding='utf-8') as f:
     long_description = f.read()
@@ -11,7 +11,11 @@ setup(
     long_description_content_type='text/markdown',
     author='Tracey Russell',
     url='https://github.com/truss44/cron-scanner',
-    packages=find_packages(exclude=['tests', 'tests.*']),
+    # Namespace discovery so the data-only cron_scanner/assets folder is a
+    # proper package (plain find_packages() makes setuptools warn about it).
+    packages=find_namespace_packages(
+        include=['cron_scanner', 'cron_scanner.*'],
+        exclude=['*.__pycache__']),
     package_data={'cron_scanner': ['assets/*']},
     include_package_data=True,
     install_requires=[

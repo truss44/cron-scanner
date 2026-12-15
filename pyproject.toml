@@ -15,7 +15,9 @@ version_variables = [
 build_command = "python -m build --sdist --wheel ."
 
 [tool.semantic_release.remote]
-token = "GITHUB_TOKEN"
+# Read the token from the environment. A plain string here is used as the
+# token itself, which made GitHub reject release creation with 401.
+token = { env = "GH_TOKEN", default_env = "GITHUB_TOKEN" }
 
 [tool.semantic_release.publish]
 upload_to_vcs_release = true
