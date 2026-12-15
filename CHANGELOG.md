@@ -2,6 +2,15 @@
 
 <!-- version list -->
 
+## v1.4.1 (2026-12-15)
+
+### Bug Fixes
+
+- **release**: Read the GitHub token from the environment
+  ([#14](https://github.com/truss44/cron-scanner/pull/14),
+  [`2028f8a`](https://github.com/truss44/cron-scanner/commit/2028f8a6a2a05a0012289696b5a5ae847dfa5d07))
+
+
 ## v1.4.0 (2026-12-15)
 
 ### Bug Fixes
