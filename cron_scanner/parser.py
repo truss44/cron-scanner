@@ -86,8 +86,8 @@ class CronParser:
         for line_num, line in enumerate(self.crontab_content.split('\n'), 1):
             line = line.strip()
             
-            # Skip empty lines and comments
-            if not line or line.startswith('#'):
+            # Skip empty lines, comments and environment assignments
+            if not line or line.startswith('#') or self._looks_like_env(line):
                 continue
                 
             # Try to parse the line as a cron job
@@ -111,11 +111,7 @@ class CronParser:
                     # Parse standard cron line (min hour dom month dow [username] command)
                     tokens = re.split(r'\s+', line.strip())
                     if len(tokens) < 6:
-                        # Might be an env var line like PATH=/usr/bin
-                        if self._looks_like_env(line):
-                            continue
-                        else:
-                            continue  # Not a valid cron line
+                        continue  # Not a valid cron line
                     minute, hour, dom, month, dow = tokens[0:5]
                     schedule = f"{minute} {hour} {dom} {month} {dow}"
 

@@ -23,6 +23,12 @@ def test_ignores_comments_blank_lines_and_env():
     assert len(entries) == 6
 
 
+def test_env_value_with_spaces_is_not_a_job():
+    entries = _parse('MESSAGE = "The nightly backup has finished"\n@daily /bin/backup')
+
+    assert [(e["line_number"], e["command"]) for e in entries] == [(2, "/bin/backup")]
+
+
 def test_quoted_semicolon_and_inline_comment():
     entry = next(e for e in _parse() if "echo" in e["command"])
     assert entry["command"] == '/usr/bin/echo "Hello ; world"'
